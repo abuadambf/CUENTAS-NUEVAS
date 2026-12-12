@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دفتر الموردين" />
+  <title>دفتر الموردين والفواتير</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .lang-select {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select option {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-light:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .text-danger { color: var(--danger); }
+    .text-success { color: var(--success); }
+    .text-primary { color: var(--primary); }
+
+    /* Search & Toolbar */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    textarea.code-box {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      direction: ltr;
+      text-align: left;
+      background: #ffffff;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    textarea.code-box:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Quick Invoice Search Results */
+    .invoice-results {
+      background: #fff;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .invoice-results.active {
+      display: block;
+    }
+
+    .invoice-results-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .invoice-hit {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .invoice-hit:hover {
+      background: #f0fdfa;
+      border-color: var(--primary);
+    }
+
+    /* Supplier Cards */
+    .suppliers-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .supplier-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .supplier-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .supplier-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .supplier-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .supplier-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .balance-badge {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .bal-due {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .bal-clear {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .bal-credit {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .supplier-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+
+    /* Ledger Detail View */
+    .ledger-header-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .ledger-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ledger-title-group h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .ledger-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* Filters bar inside ledger */
+    .filter-bar {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-bar .input,
+    .filter-bar select {
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      width: auto;
+      flex: 1;
+      min-width: 135px;
+    }
+
+    /* Transactions Table */
+    .table-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    html[dir="rtl"] th,
+    html[dir="rtl"] td {
+      text-align: right;
+    }
+
+    html[dir="ltr"] th,
+    html[dir="ltr"] td {
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    tr.highlight-row {
+      background: #fef9c3 !important;
+      transition: background 1.5s ease;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-invoice {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .pill-payment {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-paid {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-partial {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #fde68a;
+    }
+
+    .status-unpaid {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .inv-badge {
+      font-family: monospace;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+
+    .backup-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .backup-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.96rem;
+    }
+
+    .backup-box p {
+      margin: 0 0 10px 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      .topbar, .toolbar, .filter-bar, .ledger-actions, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .table-wrap, .ledger-header-card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">📒</div>
+        <div>
+          <h1 data-i18n="appTitle">دفتر الموردين والفواتير</h1>
+          <small id="lastBackupLabel" data-i18n="localSafeLabel">حفظ محلي آمن على جهازك</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+        <button class="btn btn-light" onclick="openBackupModal()" data-i18n="backupBtn">💾 نقل / نسخة احتياطية</button>
+        <button class="btn btn-light" id="installBtn" style="display:none;" onclick="installApp()" data-i18n="installBtn">📲 تثبيت التطبيق</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="homeView">
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="totalDueLabel">إجمالي المتبقي للموردين</div>
+          <div class="stat-value text-danger" id="totalDueAll">0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="totalInvoicesLabel">إجمالي الفواتير (البضاعة)</div>
+          <div class="stat-value text-primary" id="totalInvoicesAll">0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-i18n="totalPaymentsLabel">إجمالي الدفعات المسددة</div>
+          <div class="stat-value text-success" id="totalPaymentsAll">0.00</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="globalSearch"
+            class="input"
+            data-i18n-placeholder="globalSearchPlaceholder"
+            placeholder="🔍 ابحث باسم المورد أو برقم الفاتورة للوصول السريع..."
+            oninput="handleGlobalSearch()"
+          />
+        </div>
+        <button class="btn btn-primary" onclick="openSupplierModal()" data-i18n="addSupplierBtn">➕ إضافة مورد جديد</button>
+      </div>
+
+      <!-- Instant Invoice Search Results -->
+      <div id="globalInvoiceResults" class="invoice-results"></div>
+
+      <!-- Suppliers List -->
+      <div id="suppliersContainer" class="suppliers-list"></div>
+    </section>
+
+    <!-- LEDGER VIEW (SINGLE SUPPLIER) -->
+    <section id="ledgerView" style="display:none;">
+      <div class="ledger-header-card">
+        <div class="ledger-top-bar">
+          <button class="btn btn-outline btn-sm" onclick="goHome()" data-i18n="backBtn">→ رجوع للموردين</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="openSupplierModal(currentSupplierId)" data-i18n="editSupplierBtn">✏️ تعديل الاسم</button>
+            <button class="btn btn-outline btn-sm" onclick="exportSupplierCSV()" data-i18n="excelBtn">📊 Excel</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()" data-i18n="printBtn">🖨️ طباعة</button>
+            <button class="btn btn-outline btn-sm text-danger" onclick="deleteCurrentSupplier()" data-i18n="deleteBtn">🗑️ حذف</button>
+          </div>
+        </div>
+
+        <div class="ledger-title-group">
+          <h2 id="ledgerSupplierName">اسم المورد</h2>
+          <div class="supplier-meta" id="ledgerSupplierMeta"></div>
+        </div>
+
+        <div class="summary-grid" style="margin-top:14px; margin-bottom:0;">
+          <div class="stat-card" style="box-shadow:none; background:#f8fafc;">
+            <div class="stat-label" data-i18n="supInvoicesLabel">إجمالي البضاعة (فواتير)</div>
+            <div class="stat-value text-primary" id="supTotalInvoices">0.00</div>
+          </div>
+          <div class="stat-card" style="box-shadow:none; background:#f8fafc;">
+            <div class="stat-label" data-i18n="supPaymentsLabel">إجمالي المدفوع</div>
+            <div class="stat-value text-success" id="supTotalPayments">0.00</div>
+          </div>
+          <div class="stat-card" style="box-shadow:none; background:#fef2f2;">
+            <div class="stat-label" data-i18n="supBalanceLabel">الرصيد المتبقي له</div>
+            <div class="stat-value text-danger" id="supBalance">0.00</div>
+          </div>
+        </div>
+
+        <div class="ledger-actions">
+          <button class="btn btn-danger" onclick="openTxModal('invoice')" data-i18n="addInvoiceBtn">➕ تسجيل فاتورة بضاعة (+)</button>
+          <button class="btn btn-success" onclick="openTxModal('payment')" data-i18n="addPaymentBtn">➖ تسجيل دفعة مسددة (-)</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="ledgerSearchInput"
+          class="input"
+          data-i18n-placeholder="ledgerSearchPlaceholder"
+          placeholder="🔍 رقم الفاتورة أو البيان..."
+          oninput="renderLedger()"
+        />
+        <select id="ledgerStatusFilter" class="input" onchange="renderLedger()">
+          <option value="all" data-i18n="filterAll">كل الحركات</option>
+          <option value="unpaid" data-i18n="filterUnpaid">فواتير غير مدفوعة / جزئية</option>
+          <option value="paid" data-i18n="filterPaid">فواتير مدفوعة بالكامل</option>
+          <option value="invoices" data-i18n="filterInvoicesOnly">الفواتير فقط</option>
+          <option value="payments" data-i18n="filterPaymentsOnly">الدفعات فقط</option>
+        </select>
+        <input type="date" id="ledgerDateFrom" class="input" onchange="renderLedger()" />
+        <input type="date" id="ledgerDateTo" class="input" onchange="renderLedger()" />
+        <button class="btn btn-outline btn-sm" onclick="resetLedgerFilters()" data-i18n="clearFilterBtn">مسح الفلتر</button>
+      </div>
+
+      <!-- Transactions Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colDate">التاريخ</th>
+              <th data-i18n="colType">النوع</th>
+              <th data-i18n="colInvoiceNo">رقم الفاتورة</th>
+              <th data-i18n="colNote">البيان / التفاصيل</th>
+              <th data-i18n="colAmount">المبلغ</th>
+              <th data-i18n="colStatus">الحالة</th>
+              <th data-i18n="colBalance">الرصيد التراكمي</th>
+              <th class="no-print" data-i18n="colActions">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD / EDIT SUPPLIER -->
+  <div class="modal-backdrop" id="supplierModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="supplierModalTitle">إضافة مورد جديد</h3>
+        <button class="close-btn" onclick="closeModal('supplierModal')">&times;</button>
+      </div>
+      <form onsubmit="saveSupplier(event)">
+        <input type="hidden" id="editSupplierId" />
+        <div class="form-group">
+          <label data-i18n="supplierNameLabel">اسم المورد / التاجر *</label>
+          <input
+            type="text"
+            id="supplierNameInput"
+            class="input"
+            required
+            data-i18n-placeholder="supplierNamePlaceholder"
+            placeholder="مثال: شركة النور للأقمشة"
+          />
+        </div>
+        <div class="form-group">
+          <label data-i18n="supplierPhoneLabel">رقم الهاتف (اختياري)</label>
+          <input
+            type="text"
+            id="supplierPhoneInput"
+            class="input"
+            data-i18n-placeholder="supplierPhonePlaceholder"
+            placeholder="مثال: 70123456"
+          />
+        </div>
+        <div class="form-group">
+          <label data-i18n="supplierNoteLabel">ملاحظات (اختياري)</label>
+          <input
+            type="text"
+            id="supplierNoteInput"
+            class="input"
+            data-i18n-placeholder="supplierNotePlaceholder"
+            placeholder="مثال: مورد شراشف ومناشف"
+          />
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('supplierModal')" data-i18n="cancelBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveSupplierBtn">حفظ المورد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TRANSACTION -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="txModalTitle">تسجيل حركة جديدة</h3>
+        <button class="close-btn" onclick="closeModal('txModal')">&times;</button>
+      </div>
+      <form onsubmit="saveTransaction(event)">
+        <input type="hidden" id="editTxId" />
+        <input type="hidden" id="txTypeInput" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="txAmountLabel">المبلغ *</label>
+            <input type="number" step="0.01" min="0.01" id="txAmountInput" class="input" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label data-i18n="txDateLabel">التاريخ *</label>
+            <input type="date" id="txDateInput" class="input" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label id="txInvoiceLabel">رقم الفاتورة</label>
+          <input
+            type="text"
+            id="txInvoiceNoInput"
+            class="input"
+            list="supplierInvoicesList"
+            data-i18n-placeholder="txInvoicePlaceholder"
+            placeholder="اكتب رقم الفاتورة (مثال: 1045)"
+          />
+          <datalist id="supplierInvoicesList"></datalist>
+          <small style="color:var(--muted); font-size:0.78rem;" id="txInvoiceHint"></small>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="txNoteLabel">البيان / ملاحظات البضاعة</label>
+          <input
+            type="text"
+            id="txNoteInput"
+            class="input"
+            data-i18n-placeholder="txNotePlaceholder"
+            placeholder="مثال: 20 طقم شراشف قطن"
+          />
+        </div>
+
+        <div class="form-group" id="manualStatusGroup">
+          <label data-i18n="txStatusLabel">حالة الفاتورة</label>
+          <select id="txManualStatusInput" class="input">
+            <option value="auto" data-i18n="statusAuto">تلقائي (حسب الدفعات المسجلة)</option>
+            <option value="paid" data-i18n="statusPaidOpt">مدفوعة بالكامل (يدوي)</option>
+            <option value="partial" data-i18n="statusPartialOpt">مدفوعة جزئياً (يدوي)</option>
+            <option value="unpaid" data-i18n="statusUnpaidOpt">غير مدفوعة (يدوي)</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('txModal')" data-i18n="cancelBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="txSubmitBtn" data-i18n="saveBtn">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK CODE + MANUAL BACKUP -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 data-i18n="backupModalTitle">💾 نقل البيانات (كود سريع + باك أب)</h3>
+        <button class="close-btn" onclick="closeModal('backupModal')">&times;</button>
+      </div>
+
+      <!-- Quick Code Transfer -->
+      <div class="backup-box">
+        <h4 data-i18n="quickCodeTitle">⚡ النقل بالكود السريع بين أجهزتك</h4>
+        <p data-i18n="quickCodeDesc">ولّد كوداً نصياً لبياناتك وانسخه أو أرسله عبر واتساب، ثم الصقه في الجهاز الآخر لاستيراده فوراً:</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" onclick="generateSyncCode()" data-i18n="genCodeBtn">🔑 توليد كود النقل</button>
+          <button class="btn btn-outline btn-sm" onclick="copySyncCode()" data-i18n="copyCodeBtn">📋 نسخ الكود</button>
+          <button class="btn btn-outline btn-sm" onclick="shareSyncCodeWhatsApp()" data-i18n="waCodeBtn">💬 إرسال واتساب</button>
+        </div>
+        <textarea
+          id="syncCodeBox"
+          class="code-box"
+          data-i18n-placeholder="codeBoxPlaceholder"
+          placeholder="اضغط 'توليد كود النقل' لإخراج الكود هنا، أو الصق كوداً قادماً من جهازك الآخر هنا..."
+        ></textarea>
+        <div id="codePreviewInfo" style="font-size:0.83rem; color:var(--primary); font-weight:600; margin-top:6px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn btn-success btn-sm" onclick="importFromCode('merge')" data-i18n="mergeCodeBtn">🔄 دمج الكود (إضافة الجديد فقط)</button>
+          <button class="btn btn-danger btn-sm" onclick="importFromCode('replace')" data-i18n="replaceCodeBtn">⚠️ استبدال الكل بالكود</button>
+        </div>
+      </div>
+
+      <!-- Manual Backup File (.json) -->
+      <div class="backup-box">
+        <h4 data-i18n="fileBackupTitle">📁 ملف الباك أب اليدوي (حفظ / استيراد ملف .json)</h4>
+        <p data-i18n="fileBackupDesc">احفظ نسخة احتياطية كاملة كملف على جهازك أو أرسله للجهاز الثاني:</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn btn-primary btn-sm" onclick="downloadBackupFile()" data-i18n="downloadBackupBtn">⬇️ تحميل ملف الباك أب</button>
+          <button class="btn btn-outline btn-sm" onclick="shareBackupFile()" data-i18n="shareBackupBtn">📤 مشاركة الملف</button>
+        </div>
+        <input type="file" id="backupFileInput" accept=".json,application/json" class="input" style="margin-bottom:8px;" onchange="previewBackupFile(event)" />
+        <div id="backupPreviewInfo" style="font-size:0.84rem; color:var(--primary); font-weight:600; margin-bottom:8px;"></div>
+        <div id="restoreActions" style="display:none; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="applyRestore('merge')" data-i18n="mergeFileBtn">🔄 دمج الملف (إضافة الجديد فقط)</button>
+          <button class="btn btn-danger btn-sm" onclick="applyRestore('replace')" data-i18n="replaceFileBtn">⚠️ استبدال الكل بالملف</button>
+        </div>
+      </div>
+
+      <div style="text-align:right;" id="closeModalWrap">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'suppliers_ledger_v1';
+    const BACKUP_META_KEY = 'suppliers_ledger_last_backup';
+    const LANG_KEY = 'suppliers_ledger_lang';
+
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        pageTitle: 'دفتر الموردين والفواتير',
+        appTitle: 'دفتر الموردين والفواتير',
+        localSafeLabel: 'حفظ محلي آمن على جهازك',
+        lastBackupPrefix: 'آخر نقل / نسخة احتياطية: ',
+        backupBtn: '💾 نقل / نسخة احتياطية',
+        installBtn: '📲 تثبيت التطبيق',
+        totalDueLabel: 'إجمالي المتبقي للموردين',
+        totalInvoicesLabel: 'إجمالي الفواتير (البضاعة)',
+        totalPaymentsLabel: 'إجمالي الدفعات المسددة',
+        globalSearchPlaceholder: '🔍 ابحث باسم المورد أو برقم الفاتورة للوصول السريع...',
+        addSupplierBtn: '➕ إضافة مورد جديد',
+        invoiceHitsHeader: '🎯 نتائج الفواتير المطابقة ({count}) — اضغط للانتقال للفاتورة:',
+        noSuppliersTitle: 'لا يوجد موردون مطابقون حالياً',
+        noSuppliersSub: 'اضغط على "➕ إضافة مورد جديد" للبدء بتسجيل الفواتير والدفعات.',
+        balClear: 'خالص (0.00)',
+        balDue: 'له: ',
+        balCredit: 'لنا عليه: ',
+        txCountPrefix: 'الحركات: ',
+        lastTxPrefix: 'آخر حركة: ',
+        noTxYet: 'لا توجد حركات',
+        backBtn: '→ رجوع للموردين',
+        editSupplierBtn: '✏️ تعديل الاسم',
+        excelBtn: '📊 Excel',
+        printBtn: '🖨️ طباعة',
+        deleteBtn: '🗑️ حذف',
+        supInvoicesLabel: 'إجمالي البضاعة (فواتير)',
+        supPaymentsLabel: 'إجمالي المدفوع',
+        supBalanceLabel: 'الرصيد المتبقي له',
+        addInvoiceBtn: '➕ تسجيل فاتورة بضاعة (+)',
+        addPaymentBtn: '➖ تسجيل دفعة مسددة (-)',
+        ledgerSearchPlaceholder: '🔍 رقم الفاتورة أو البيان...',
+        filterAll: 'كل الحركات',
+        filterUnpaid: 'فواتير غير مدفوعة / جزئية',
+        filterPaid: 'فواتير مدفوعة بالكامل',
+        filterInvoicesOnly: 'الفواتير فقط',
+        filterPaymentsOnly: 'الدفعات فقط',
+        clearFilterBtn: 'مسح الفلتر',
+        colDate: 'التاريخ',
+        colType: 'النوع',
+        colInvoiceNo: 'رقم الفاتورة',
+        colNote: 'البيان / التفاصيل',
+        colAmount: 'المبلغ',
+        colStatus: 'الحالة',
+        colBalance: 'الرصيد التراكمي',
+        colActions: 'إجراءات',
+        noMatchingLedger: 'لا توجد فواتير أو دفعات مطابقة للبحث الحالي.',
+        typeInvoice: 'فاتورة بضاعة (+)',
+        typePayment: 'دفعة مسددة (-)',
+        paymentCell: 'تسديد',
+        statusPaid: '✅ مدفوعة',
+        statusPartial: '⏳ مدفوع جزئياً',
+        statusUnpaid: '❌ غير مدفوعة',
+        cycleHint: 'اضغط لتغيير الحالة',
+        cycleToastAuto: 'تم الضبط على: تلقائي',
+        cycleToastPaid: 'تم التعيين: مدفوعة بالكامل',
+        cycleToastPartial: 'تم التعيين: مدفوعة جزئياً',
+        cycleToastUnpaid: 'تم التعيين: غير مدفوعة',
+        addSupplierModalTitle: 'إضافة مورد جديد',
+        editSupplierModalTitle: 'تعديل بيانات المورد',
+        supplierNameLabel: 'اسم المورد / التاجر *',
+        supplierNamePlaceholder: 'مثال: شركة النور للأقمشة',
+        supplierPhoneLabel: 'رقم الهاتف (اختياري)',
+        supplierPhonePlaceholder: 'مثال: 70123456',
+        supplierNoteLabel: 'ملاحظات (اختياري)',
+        supplierNotePlaceholder: 'مثال: مورد شراشف ومناشف',
+        cancelBtn: 'إلغاء',
+        saveSupplierBtn: 'حفظ المورد',
+        supplierEditedToast: 'تم تعديل بيانات المورد',
+        supplierAddedToast: 'تمت إضافة المورد بنجاح',
+        confirmDeleteSupplier: 'هل أنت متأكد من حذف المورد "{name}" وجميع فواتيره؟',
+        supplierDeletedToast: 'تم حذف المورد',
+        addInvoiceModalTitle: '➕ تسجيل فاتورة بضاعة (+)',
+        addPaymentModalTitle: '➖ تسجيل دفعة مسددة (-)',
+        editInvoiceModalTitle: 'تعديل فاتورة بضاعة',
+        editPaymentModalTitle: 'تعديل دفعة مسددة',
+        txAmountLabel: 'المبلغ *',
+        txDateLabel: 'التاريخ *',
+        txInvoiceLabelInv: 'رقم الفاتورة (للسهولة في البحث والمتابعة)',
+        txInvoiceLabelPay: 'رقم الفاتورة المسددة (اختياري — اتركه فارغاً للخصم من الحساب العام)',
+        txInvoicePlaceholder: 'اكتب رقم الفاتورة (مثال: 1045)',
+        txInvoiceHintInv: 'سيظهر هذا الرقم في البحث السريع من الصفحة الرئيسية وداخل الكشف.',
+        txInvoiceHintPay: 'إذا اخترت رقم فاتورة محددة، سيتم تحديث حالتها تلقائياً إلى مدفوعة.',
+        txNoteLabel: 'البيان / ملاحظات البضاعة',
+        txNotePlaceholder: 'مثال: 20 طقم شراشف قطن',
+        txStatusLabel: 'حالة الفاتورة',
+        statusAuto: 'تلقائي (حسب الدفعات المسجلة)',
+        statusPaidOpt: 'مدفوعة بالكامل (يدوي)',
+        statusPartialOpt: 'مدفوعة جزئياً (يدوي)',
+        statusUnpaidOpt: 'غير مدفوعة (يدوي)',
+        saveBtn: 'حفظ',
+        txEditedToast: 'تم تعديل الحركة بنجاح',
+        txInvoiceAddedToast: 'تم تسجيل الفاتورة (+)',
+        txPaymentAddedToast: 'تم تسجيل الدفعة (-)',
+        confirmDeleteTx: 'هل تريد حذف هذه الحركة نهائياً؟',
+        txDeletedToast: 'تم حذف الحركة',
+        csvHeaders: ['التاريخ', 'النوع', 'رقم الفاتورة', 'البيان', 'المبلغ', 'الحالة', 'الرصيد التراكمي'],
+        csvTypeInv: 'فاتورة بضاعة',
+        csvTypePay: 'دفعة مسددة',
+        csvStatusPay: 'تسديد',
+        csvStatusPaid: 'مدفوعة',
+        csvStatusPartial: 'مدفوع جزئياً',
+        csvStatusUnpaid: 'غير مدفوعة',
+        csvFilePrefix: 'كشف',
+        backupModalTitle: '💾 نقل البيانات (كود سريع + باك أب)',
+        quickCodeTitle: '⚡ النقل بالكود السريع بين أجهزتك',
+        quickCodeDesc: 'ولّد كوداً نصياً لبياناتك وانسخه أو أرسله عبر واتساب، ثم الصقه في الجهاز الآخر لاستيراده فوراً:',
+        genCodeBtn: '🔑 توليد كود النقل',
+        copyCodeBtn: '📋 نسخ الكود',
+        waCodeBtn: '💬 إرسال واتساب',
+        codeBoxPlaceholder: "اضغط 'توليد كود النقل' لإخراج الكود هنا، أو الصق كوداً قادماً من جهازك الآخر هنا...",
+        codeGeneratedInfo: '✅ تم توليد الكود ({suppliers} مورد • {tx} حركة).',
+        codeGeneratedToast: 'تم توليد كود النقل',
+        codeCopiedToast: 'تم نسخ الكود',
+        waCodePrefix: 'كود نقل دفتر الموردين:\n',
+        pasteCodeFirstToast: 'الصق كود النقل أولاً',
+        confirmReplaceCode: 'سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في الكود. هل تريد المتابعة؟',
+        replacedByCodeToast: 'تم استبدال البيانات بالكود',
+        mergedByCodeToast: 'تم دمج بيانات الكود بنجاح',
+        invalidCodeInfo: '❌ الكود غير صالح أو ناقص.',
+        invalidCodeToast: 'تأكد من لصق الكود كاملاً',
+        fileBackupTitle: '📁 ملف الباك أب اليدوي (حفظ / استيراد ملف .json)',
+        fileBackupDesc: 'احفظ نسخة احتياطية كاملة كملف على جهازك أو أرسله للجهاز الثاني:',
+        downloadBackupBtn: '⬇️ تحميل ملف الباك أب',
+        shareBackupBtn: '📤 مشاركة الملف',
+        backupDownloadedToast: 'تم تحميل ملف الباك أب',
+        shareTitle: 'باك أب - دفتر الموردين',
+        shareText: 'ملف بيانات الموردين والفواتير',
+        filePreviewOk: '✅ الملف جاهز: يحتوي على {suppliers} مورد و {tx} حركة (فواتير ودفعات).',
+        filePreviewBad: '❌ الملف المختار غير صالح.',
+        confirmReplaceFile: 'سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في الملف. هل تريد المتابعة؟',
+        replacedByFileToast: 'تم استبدال البيانات بنجاح',
+        mergedByFileToast: 'تم دمج البيانات الجديدة بنجاح',
+        closeBtn: 'إغلاق'
+      },
+      en: {
+        dir: 'ltr',
+        pageTitle: 'Suppliers & Invoices Ledger',
+        appTitle: 'Suppliers & Invoices Ledger',
+        localSafeLabel: 'Saved locally on your device',
+        lastBackupPrefix: 'Last transfer / backup: ',
+        backupBtn: '💾 Transfer / Backup',
+        installBtn: '📲 Install App',
+        totalDueLabel: 'Total Balance Owed to Suppliers',
+        totalInvoicesLabel: 'Total Invoices (Goods)',
+        totalPaymentsLabel: 'Total Payments Made',
+        globalSearchPlaceholder: '🔍 Search supplier name or invoice # for quick jump...',
+        addSupplierBtn: '➕ Add Supplier',
+        invoiceHitsHeader: '🎯 Matching Invoices ({count}) — Tap to open:',
+        noSuppliersTitle: 'No matching suppliers yet',
+        noSuppliersSub: 'Click "➕ Add Supplier" to start recording invoices and payments.',
+        balClear: 'Settled (0.00)',
+        balDue: 'Owed: ',
+        balCredit: 'Advance: ',
+        txCountPrefix: 'Entries: ',
+        lastTxPrefix: 'Last entry: ',
+        noTxYet: 'No entries',
+        backBtn: '← Back to Suppliers',
+        editSupplierBtn: '✏️ Edit Name',
+        excelBtn: '📊 Excel',
+        printBtn: '🖨️ Print',
+        deleteBtn: '🗑️ Delete',
+        supInvoicesLabel: 'Total Goods (Invoices)',
+        supPaymentsLabel: 'Total Paid',
+        supBalanceLabel: 'Remaining Balance',
+        addInvoiceBtn: '➕ Add Goods Invoice (+)',
+        addPaymentBtn: '➖ Record Payment (-)',
+        ledgerSearchPlaceholder: '🔍 Invoice # or description...',
+        filterAll: 'All Entries',
+        filterUnpaid: 'Unpaid / Partial Invoices',
+        filterPaid: 'Fully Paid Invoices',
+        filterInvoicesOnly: 'Invoices Only',
+        filterPaymentsOnly: 'Payments Only',
+        clearFilterBtn: 'Clear Filter',
+        colDate: 'Date',
+        colType: 'Type',
+        colInvoiceNo: 'Invoice #',
+        colNote: 'Description / Details',
+        colAmount: 'Amount',
+        colStatus: 'Status',
+        colBalance: 'Running Balance',
+        colActions: 'Actions',
+        noMatchingLedger: 'No invoices or payments match the current filter.',
+        typeInvoice: 'Goods Invoice (+)',
+        typePayment: 'Payment (-)',
+        paymentCell: 'Payment',
+        statusPaid: '✅ Paid',
+        statusPartial: '⏳ Partial',
+        statusUnpaid: '❌ Unpaid',
+        cycleHint: 'Click to change status',
+        cycleToastAuto: 'Set to: Automatic',
+        cycleToastPaid: 'Set to: Paid in full',
+        cycleToastPartial: 'Set to: Partially paid',
+        cycleToastUnpaid: 'Set to: Unpaid',
+        addSupplierModalTitle: 'Add New Supplier',
+        editSupplierModalTitle: 'Edit Supplier',
+        supplierNameLabel: 'Supplier / Vendor Name *',
+        supplierNamePlaceholder: 'e.g., Al-Noor Textiles',
+        supplierPhoneLabel: 'Phone Number (optional)',
+        supplierPhonePlaceholder: 'e.g., 70123456',
+        supplierNoteLabel: 'Notes (optional)',
+        supplierNotePlaceholder: 'e.g., Linens & towels supplier',
+        cancelBtn: 'Cancel',
+        saveSupplierBtn: 'Save Supplier',
+        supplierEditedToast: 'Supplier updated',
+        supplierAddedToast: 'Supplier added successfully',
+        confirmDeleteSupplier: 'Are you sure you want to delete "{name}" and all its entries?',
+        supplierDeletedToast: 'Supplier deleted',
+        addInvoiceModalTitle: '➕ Add Goods Invoice (+)',
+        addPaymentModalTitle: '➖ Record Payment (-)',
+        editInvoiceModalTitle: 'Edit Goods Invoice',
+        editPaymentModalTitle: 'Edit Payment',
+        txAmountLabel: 'Amount *',
+        txDateLabel: 'Date *',
+        txInvoiceLabelInv: 'Invoice Number (for easy search & tracking)',
+        txInvoiceLabelPay: 'Paid Invoice Number (optional — leave blank for general balance)',
+        txInvoicePlaceholder: 'Enter invoice # (e.g., 1045)',
+        txInvoiceHintInv: 'Shown in quick search from home and inside the ledger.',
+        txInvoiceHintPay: 'If linked to a specific invoice #, its status updates automatically.',
+        txNoteLabel: 'Description / Goods Notes',
+        txNotePlaceholder: 'e.g., 20 cotton sheet sets',
+        txStatusLabel: 'Invoice Status',
+        statusAuto: 'Automatic (based on payments)',
+        statusPaidOpt: 'Paid in full (manual)',
+        statusPartialOpt: 'Partially paid (manual)',
+        statusUnpaidOpt: 'Unpaid (manual)',
+        saveBtn: 'Save',
+        txEditedToast: 'Entry updated',
+        txInvoiceAddedToast: 'Invoice recorded (+)',
+        txPaymentAddedToast: 'Payment recorded (-)',
+        confirmDeleteTx: 'Delete this entry permanently?',
+        txDeletedToast: 'Entry deleted',
+        csvHeaders: ['Date', 'Type', 'Invoice #', 'Description', 'Amount', 'Status', 'Running Balance'],
+        csvTypeInv: 'Goods Invoice',
+        csvTypePay: 'Payment',
+        csvStatusPay: 'Payment',
+        csvStatusPaid: 'Paid',
+        csvStatusPartial: 'Partial',
+        csvStatusUnpaid: 'Unpaid',
+        csvFilePrefix: 'Ledger',
+        backupModalTitle: '💾 Transfer Data (Quick Code + Backup)',
+        quickCodeTitle: '⚡ Quick Code Transfer Between Devices',
+        quickCodeDesc: 'Generate a text code for your data, copy or send via WhatsApp, then paste it on the other device:',
+        genCodeBtn: '🔑 Generate Code',
+        copyCodeBtn: '📋 Copy Code',
+        waCodeBtn: '💬 Send WhatsApp',
+        codeBoxPlaceholder: "Click 'Generate Code' to export here, or paste a code from your other device here...",
+        codeGeneratedInfo: '✅ Code ready ({suppliers} suppliers • {tx} entries).',
+        codeGeneratedToast: 'Transfer code generated',
+        codeCopiedToast: 'Code copied',
+        waCodePrefix: 'Suppliers Ledger transfer code:\n',
+        pasteCodeFirstToast: 'Paste a transfer code first',
+        confirmReplaceCode: 'This will replace all current data with the data in the code. Continue?',
+        replacedByCodeToast: 'Replaced data from code',
+        mergedByCodeToast: 'Merged code data successfully',
+        invalidCodeInfo: '❌ Invalid or incomplete code.',
+        invalidCodeToast: 'Make sure the full code is pasted',
+        fileBackupTitle: '📁 Manual Backup File (Save / Import .json)',
+        fileBackupDesc: 'Save a full backup file on your device or send it to your other device:',
+        downloadBackupBtn: '⬇️ Download Backup File',
+        shareBackupBtn: '📤 Share File',
+        backupDownloadedToast: 'Backup file downloaded',
+        shareTitle: 'Backup - Suppliers Ledger',
+        shareText: 'Suppliers and invoices data file',
+        filePreviewOk: '✅ File ready: {suppliers} suppliers and {tx} entries.',
+        filePreviewBad: '❌ Selected file is invalid.',
+        confirmReplaceFile: 'This will replace all current data with the file contents. Continue?',
+        replacedByFileToast: 'Data replaced successfully',
+        mergedByFileToast: 'New data merged successfully',
+        closeBtn: 'Close'
+      },
+      es: {
+        dir: 'ltr',
+        pageTitle: 'Libro de Proveedores y Facturas',
+        appTitle: 'Libro de Proveedores y Facturas',
+        localSafeLabel: 'Guardado local seguro en tu dispositivo',
+        lastBackupPrefix: 'Última transferencia / respaldo: ',
+        backupBtn: '💾 Transferir / Respaldo',
+        installBtn: '📲 Instalar App',
+        totalDueLabel: 'Saldo Total Pendiente a Proveedores',
+        totalInvoicesLabel: 'Total Facturas (Mercancía)',
+        totalPaymentsLabel: 'Total Pagos Realizados',
+        globalSearchPlaceholder: '🔍 Busca por proveedor o # de factura para ir rápido...',
+        addSupplierBtn: '➕ Agregar Proveedor',
+        invoiceHitsHeader: '🎯 Facturas coincidentes ({count}) — Toca para abrir:',
+        noSuppliersTitle: 'No hay proveedores que coincidan',
+        noSuppliersSub: 'Toca "➕ Agregar Proveedor" para empezar a registrar facturas y pagos.',
+        balClear: 'Saldado (0.00)',
+        balDue: 'Pendiente: ',
+        balCredit: 'A favor: ',
+        txCountPrefix: 'Movimientos: ',
+        lastTxPrefix: 'Último: ',
+        noTxYet: 'Sin movimientos',
+        backBtn: '← Volver a Proveedores',
+        editSupplierBtn: '✏️ Editar Nombre',
+        excelBtn: '📊 Excel',
+        printBtn: '🖨️ Imprimir',
+        deleteBtn: '🗑️ Eliminar',
+        supInvoicesLabel: 'Total Mercancía (Facturas)',
+        supPaymentsLabel: 'Total Pagado',
+        supBalanceLabel: 'Saldo Restante',
+        addInvoiceBtn: '➕ Registrar Factura (+)',
+        addPaymentBtn: '➖ Registrar Pago (-)',
+        ledgerSearchPlaceholder: '🔍 # de factura o detalle...',
+        filterAll: 'Todos los movimientos',
+        filterUnpaid: 'Facturas pendientes / parciales',
+        filterPaid: 'Facturas pagadas completas',
+        filterInvoicesOnly: 'Solo facturas',
+        filterPaymentsOnly: 'Solo pagos',
+        clearFilterBtn: 'Limpiar Filtro',
+        colDate: 'Fecha',
+        colType: 'Tipo',
+        colInvoiceNo: '# Factura',
+        colNote: 'Detalle / Descripción',
+        colAmount: 'Monto',
+        colStatus: 'Estado',
+        colBalance: 'Saldo Acumulado',
+        colActions: 'Acciones',
+        noMatchingLedger: 'No hay facturas ni pagos que coincidan con el filtro.',
+        typeInvoice: 'Factura Mercancía (+)',
+        typePayment: 'Pago (-)',
+        paymentCell: 'Pago',
+        statusPaid: '✅ Pagada',
+        statusPartial: '⏳ Parcial',
+        statusUnpaid: '❌ Pendiente',
+        cycleHint: 'Toca para cambiar estado',
+        cycleToastAuto: 'Ajustado a: Automático',
+        cycleToastPaid: 'Marcada: Pagada completa',
+        cycleToastPartial: 'Marcada: Pago parcial',
+        cycleToastUnpaid: 'Marcada: Pendiente',
+        addSupplierModalTitle: 'Agregar Nuevo Proveedor',
+        editSupplierModalTitle: 'Editar Proveedor',
+        supplierNameLabel: 'Nombre del Proveedor *',
+        supplierNamePlaceholder: 'Ej.: Distribuidora El Sol',
+        supplierPhoneLabel: 'Teléfono (opcional)',
+        supplierPhonePlaceholder: 'Ej.: 70123456',
+        supplierNoteLabel: 'Notas (opcional)',
+        supplierNotePlaceholder: 'Ej.: Sábanas y toallas',
+        cancelBtn: 'Cancelar',
+        saveSupplierBtn: 'Guardar Proveedor',
+        supplierEditedToast: 'Proveedor actualizado',
+        supplierAddedToast: 'Proveedor agregado con éxito',
+        confirmDeleteSupplier: '¿Seguro que deseas eliminar a "{name}" y todos sus movimientos?',
+        supplierDeletedToast: 'Proveedor eliminado',
+        addInvoiceModalTitle: '➕ Registrar Factura (+)',
+        addPaymentModalTitle: '➖ Registrar Pago (-)',
+        editInvoiceModalTitle: 'Editar Factura',
+        editPaymentModalTitle: 'Editar Pago',
+        txAmountLabel: 'Monto *',
+        txDateLabel: 'Fecha *',
+        txInvoiceLabelInv: 'Número de Factura (para buscar y controlar fácil)',
+        txInvoiceLabelPay: 'Número de Factura Pagada (opcional — vacío para saldo general)',
+        txInvoicePlaceholder: 'Escribe el # de factura (Ej.: 1045)',
+        txInvoiceHintInv: 'Aparece en la búsqueda rápida de inicio y dentro del estado de cuenta.',
+        txInvoiceHintPay: 'Si eliges una factura, su estado se actualiza automáticamente.',
+        txNoteLabel: 'Detalle / Notas de Mercancía',
+        txNotePlaceholder: 'Ej.: 20 juegos de sábanas de algodón',
+        txStatusLabel: 'Estado de la Factura',
+        statusAuto: 'Automático (según pagos)',
+        statusPaidOpt: 'Pagada completa (manual)',
+        statusPartialOpt: 'Pago parcial (manual)',
+        statusUnpaidOpt: 'Pendiente (manual)',
+        saveBtn: 'Guardar',
+        txEditedToast: 'Movimiento actualizado',
+        txInvoiceAddedToast: 'Factura registrada (+)',
+        txPaymentAddedToast: 'Pago registrado (-)',
+        confirmDeleteTx: '¿Eliminar este movimiento de forma permanente?',
+        txDeletedToast: 'Movimiento eliminado',
+        csvHeaders: ['Fecha', 'Tipo', '# Factura', 'Detalle', 'Monto', 'Estado', 'Saldo Acumulado'],
+        csvTypeInv: 'Factura Mercancía',
+        csvTypePay: 'Pago',
+        csvStatusPay: 'Pago',
+        csvStatusPaid: 'Pagada',
+        csvStatusPartial: 'Parcial',
+        csvStatusUnpaid: 'Pendiente',
+        csvFilePrefix: 'Estado',
+        backupModalTitle: '💾 Transferir Datos (Código Rápido + Respaldo)',
+        quickCodeTitle: '⚡ Transferencia por Código Rápido entre Dispositivos',
+        quickCodeDesc: 'Genera un código de texto con tus datos, cópialo o envíalo por WhatsApp y pégalo en el otro dispositivo:',
+        genCodeBtn: '🔑 Generar Código',
+        copyCodeBtn: '📋 Copiar Código',
+        waCodeBtn: '💬 Enviar WhatsApp',
+        codeBoxPlaceholder: "Toca 'Generar Código' para obtenerlo aquí, o pega un código desde tu otro dispositivo...",
+        codeGeneratedInfo: '✅ Código listo ({suppliers} proveedores • {tx} movimientos).',
+        codeGeneratedToast: 'Código de transferencia generado',
+        codeCopiedToast: 'Código copiado',
+        waCodePrefix: 'Código de transferencia Libro de Proveedores:\n',
+        pasteCodeFirstToast: 'Pega primero un código de transferencia',
+        confirmReplaceCode: 'Esto reemplazará todos los datos actuales por los del código. ¿Continuar?',
+        replacedByCodeToast: 'Datos reemplazados desde el código',
+        mergedByCodeToast: 'Datos del código combinados con éxito',
+        invalidCodeInfo: '❌ Código inválido o incompleto.',
+        invalidCodeToast: 'Asegúrate de pegar el código completo',
+        fileBackupTitle: '📁 Archivo de Respaldo Manual (Guardar / Importar .json)',
+        fileBackupDesc: 'Guarda un archivo de respaldo completo en tu dispositivo o envíalo al otro:',
+        downloadBackupBtn: '⬇️ Descargar Respaldo',
+        shareBackupBtn: '📤 Compartir Archivo',
+        backupDownloadedToast: 'Archivo de respaldo descargado',
+        shareTitle: 'Respaldo - Libro de Proveedores',
+        shareText: 'Archivo de datos de proveedores y facturas',
+        filePreviewOk: '✅ Archivo listo: {suppliers} proveedores y {tx} movimientos.',
+        filePreviewBad: '❌ El archivo seleccionado no es válido.',
+        confirmReplaceFile: 'Esto reemplazará todos los datos actuales con el archivo. ¿Continuar?',
+        replacedByFileToast: 'Datos reemplazados con éxito',
+        mergedByFileToast: 'Datos nuevos combinados con éxito',
+        closeBtn: 'Cerrar'
+      }
+    };
+
+    let currentLang = 'ar';
+    let appData = {
+      suppliers: []
+    };
+
+    let currentSupplierId = null;
+    let pendingBackupData = null;
+    let deferredPrompt = null;
+
+    function t(key, vars = {}) {
+      const dict = I18N[currentLang] || I18N.ar;
+      let str = dict[key] !== undefined ? dict[key] : (I18N.ar[key] !== undefined ? I18N.ar[key] : key);
+      if (typeof str === 'string') {
+        Object.keys(vars).forEach(k => {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), vars[k]);
+        });
+      }
+      return str;
+    }
+
+    function applyTranslations() {
+      const dict = I18N[currentLang] || I18N.ar;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = dict.dir;
+      document.title = t('pageTitle');
+
+      const closeWrap = document.getElementById('closeModalWrap');
+      if (closeWrap) {
+        closeWrap.style.textAlign = dict.dir === 'rtl' ? 'left' : 'right';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        el.textContent = t(k);
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = t(k);
+      });
+
+      updateBackupLabel();
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) lang = 'ar';
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.getElementById('langSelect').value = lang;
+      applyTranslations();
+      if (currentSupplierId) {
+        renderLedger();
+      } else {
+        handleGlobalSearch();
+      }
+    }
+
+    // Load Data
+    function loadData() {
+      const savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang && I18N[savedLang]) {
+        currentLang = savedLang;
+      }
+      document.getElementById('langSelect').value = currentLang;
+      applyTranslations();
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.suppliers)) {
+            appData = parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Error loading data:', e);
+      }
+      updateBackupLabel();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function updateBackupLabel() {
+      const last = localStorage.getItem(BACKUP_META_KEY);
+      const el = document.getElementById('lastBackupLabel');
+      if (last) {
+        el.textContent = t('lastBackupPrefix') + last;
+      } else {
+        el.textContent = t('localSafeLabel');
+      }
+    }
+
+    function showToast(msg) {
+      const tEl = document.getElementById('toast');
+      tEl.textContent = msg;
+      tEl.classList.add('show');
+      setTimeout(() => tEl.classList.remove('show'), 2800);
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    // Smart Invoice Payment Status Calculation
+    function computeSupplierLedger(supplier) {
+      const txs = [...(supplier.transactions || [])].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+
+      let totalInvoices = 0;
+      let totalPayments = 0;
+
+      const invoicePaidMap = {};
+      const invoices = txs.filter(t => t.type === 'invoice');
+      const payments = txs.filter(t => t.type === 'payment');
+
+      invoices.forEach(inv => {
+        invoicePaidMap[inv.id] = 0;
+        totalInvoices += Number(inv.amount || 0);
+      });
+
+      let unallocatedPayments = 0;
+
+      payments.forEach(pay => {
+        const amt = Number(pay.amount || 0);
+        totalPayments += amt;
+        const refNo = (pay.invoiceNo || '').trim().toLowerCase();
+
+        if (refNo) {
+          const matchedInv = invoices.find(
+            inv => (inv.invoiceNo || '').trim().toLowerCase() === refNo
+          );
+          if (matchedInv) {
+            const remaining = Math.max(0, Number(matchedInv.amount) - invoicePaidMap[matchedInv.id]);
+            const applied = Math.min(remaining, amt);
+            invoicePaidMap[matchedInv.id] += applied;
+            unallocatedPayments += (amt - applied);
+          } else {
+            unallocatedPayments += amt;
+          }
+        } else {
+          unallocatedPayments += amt;
+        }
+      });
+
+      for (const inv of invoices) {
+        if (unallocatedPayments <= 0) break;
+        const remaining = Math.max(0, Number(inv.amount) - invoicePaidMap[inv.id]);
+        if (remaining > 0) {
+          const applied = Math.min(remaining, unallocatedPayments);
+          invoicePaidMap[inv.id] += applied;
+          unallocatedPayments -= applied;
+        }
+      }
+
+      let runningBalance = 0;
+      const enriched = txs.map(tx => {
+        const amt = Number(tx.amount || 0);
+        if (tx.type === 'invoice') {
+          runningBalance += amt;
+          let status = 'unpaid';
+          if (tx.manualStatus && tx.manualStatus !== 'auto') {
+            status = tx.manualStatus;
+          } else {
+            const paidForThis = invoicePaidMap[tx.id] || 0;
+            if (paidForThis >= amt - 0.005) status = 'paid';
+            else if (paidForThis > 0.005) status = 'partial';
+            else status = 'unpaid';
+          }
+          return { ...tx, runningBalance, computedStatus: status };
+        } else {
+          runningBalance -= amt;
+          return { ...tx, runningBalance, computedStatus: 'payment' };
+        }
+      });
+
+      return {
+        transactions: enriched,
+        totalInvoices,
+        totalPayments,
+        balance: totalInvoices - totalPayments
+      };
+    }
+
+    // Render Home
+    function renderHome() {
+      const container = document.getElementById('suppliersContainer');
+      const query = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+
+      let grandInvoices = 0;
+      let grandPayments = 0;
+      let grandDue = 0;
+
+      const computedList = appData.suppliers.map(s => {
+        const stats = computeSupplierLedger(s);
+        grandInvoices += stats.totalInvoices;
+        grandPayments += stats.totalPayments;
+        if (stats.balance > 0) grandDue += stats.balance;
+        return { supplier: s, stats };
+      });
+
+      document.getElementById('totalDueAll').textContent = formatMoney(grandDue);
+      document.getElementById('totalInvoicesAll').textContent = formatMoney(grandInvoices);
+      document.getElementById('totalPaymentsAll').textContent = formatMoney(grandPayments);
+
+      const filtered = computedList.filter(({ supplier }) => {
+        if (!query) return true;
+        const matchName = supplier.name.toLowerCase().includes(query);
+        const matchPhone = (supplier.phone || '').toLowerCase().includes(query);
+        const matchInv = (supplier.transactions || []).some(t =>
+          (t.invoiceNo || '').toLowerCase().includes(query)
+        );
+        return matchName || matchPhone || matchInv;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div style="font-size:2.2rem; margin-bottom:8px;">📋</div>
+            <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(t('noSuppliersTitle'))}</div>
+            <div style="font-size:0.86rem;">${escapeHtml(t('noSuppliersSub'))}</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ supplier, stats }) => {
+        let balClass = 'bal-clear';
+        let balLabel = t('balClear');
+        if (stats.balance > 0.005) {
+          balClass = 'bal-due';
+          balLabel = t('balDue') + formatMoney(stats.balance);
+        } else if (stats.balance < -0.005) {
+          balClass = 'bal-credit';
+          balLabel = t('balCredit') + formatMoney(Math.abs(stats.balance));
+        }
+
+        const txCount = (supplier.transactions || []).length;
+        const lastTx = stats.transactions[stats.transactions.length - 1];
+        const lastDate = lastTx ? lastTx.date : t('noTxYet');
+
+        return `
+          <div class="supplier-card" onclick="openSupplierLedger('${supplier.id}')">
+            <div class="supplier-top">
+              <div>
+                <h3 class="supplier-name">${escapeHtml(supplier.name)}</h3>
+                <div class="supplier-meta">
+                  ${supplier.phone ? '📞 ' + escapeHtml(supplier.phone) : ''}
+                  ${supplier.note ? ' • ' + escapeHtml(supplier.note) : ''}
+                </div>
+              </div>
+              <div class="balance-badge ${balClass}">${escapeHtml(balLabel)}</div>
+            </div>
+            <div class="supplier-footer">
+              <span>${escapeHtml(t('txCountPrefix'))}${txCount}</span>
+              <span>${escapeHtml(t('lastTxPrefix'))}${lastDate}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Global Quick Invoice Search
+    function handleGlobalSearch() {
+      renderHome();
+      const query = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+      const box = document.getElementById('globalInvoiceResults');
+
+      if (!query) {
+        box.classList.remove('active');
+        box.innerHTML = '';
+        return;
+      }
+
+      const hits = [];
+      appData.suppliers.forEach(sup => {
+        const { transactions } = computeSupplierLedger(sup);
+        transactions.forEach(tx => {
+          if ((tx.invoiceNo || '').toLowerCase().includes(query)) {
+            hits.push({ supplier: sup, tx });
+          }
+        });
+      });
+
+      if (hits.length === 0) {
+        box.classList.remove('active');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.add('active');
+      box.innerHTML = `
+        <div class="invoice-results-header">
+          <span>${escapeHtml(t('invoiceHitsHeader', { count: hits.length }))}</span>
+        </div>
+        ${hits.map(({ supplier, tx }) => {
+          const statusBadge = tx.type === 'payment'
+            ? `<span class="pill pill-payment">${escapeHtml(t('paymentCell'))}</span>`
+            : renderStatusPill(tx.computedStatus);
+          return `
+            <div class="invoice-hit" onclick="jumpToTransaction('${supplier.id}', '${tx.id}')">
+              <div>
+                <span class="inv-badge">#${escapeHtml(tx.invoiceNo)}</span>
+                <strong style="margin:0 6px;">${escapeHtml(supplier.name)}</strong>
+                <span style="color:var(--muted); font-size:0.84rem;">(${tx.date})</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong>${formatMoney(tx.amount)}</strong>
+                ${statusBadge}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function jumpToTransaction(supplierId, txId) {
+      openSupplierLedger(supplierId, txId);
+    }
+
+    // Open Single Supplier Ledger
+    function openSupplierLedger(supplierId, highlightTxId = null) {
+      currentSupplierId = supplierId;
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('ledgerView').style.display = 'block';
+      resetLedgerFilters(false);
+      renderLedger(highlightTxId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      currentSupplierId = null;
+      document.getElementById('ledgerView').style.display = 'none';
+      document.getElementById('homeView').style.display = 'block';
+      handleGlobalSearch();
+    }
+
+    function resetLedgerFilters(shouldRender = true) {
+      document.getElementById('ledgerSearchInput').value = '';
+      document.getElementById('ledgerStatusFilter').value = 'all';
+      document.getElementById('ledgerDateFrom').value = '';
+      document.getElementById('ledgerDateTo').value = '';
+      if (shouldRender) renderLedger();
+    }
+
+    function renderStatusPill(status) {
+      if (status === 'paid') return `<span class="pill status-paid">${escapeHtml(t('statusPaid'))}</span>`;
+      if (status === 'partial') return `<span class="pill status-partial">${escapeHtml(t('statusPartial'))}</span>`;
+      return `<span class="pill status-unpaid">${escapeHtml(t('statusUnpaid'))}</span>`;
+    }
+
+    function renderLedger(highlightTxId = null) {
+      const supplier = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!supplier) return goHome();
+
+      const { transactions, totalInvoices, totalPayments, balance } = computeSupplierLedger(supplier);
+
+      document.getElementById('ledgerSupplierName').textContent = supplier.name;
+      document.getElementById('ledgerSupplierMeta').textContent =
+        [supplier.phone ? '📞 ' + supplier.phone : '', supplier.note || ''].filter(Boolean).join(' | ');
+
+      document.getElementById('supTotalInvoices').textContent = formatMoney(totalInvoices);
+      document.getElementById('supTotalPayments').textContent = formatMoney(totalPayments);
+      document.getElementById('supBalance').textContent = formatMoney(balance);
+
+      const q = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('ledgerStatusFilter').value;
+      const dateFrom = document.getElementById('ledgerDateFrom').value;
+      const dateTo = document.getElementById('ledgerDateTo').value;
+
+      const filtered = transactions.filter(tx => {
+        if (q) {
+          const matchInv = (tx.invoiceNo || '').toLowerCase().includes(q);
+          const matchNote = (tx.note || '').toLowerCase().includes(q);
+          if (!matchInv && !matchNote) return false;
+        }
+        if (statusFilter === 'invoices' && tx.type !== 'invoice') return false;
+        if (statusFilter === 'payments' && tx.type !== 'payment') return false;
+        if (statusFilter === 'paid' && !(tx.type === 'invoice' && tx.computedStatus === 'paid')) return false;
+        if (statusFilter === 'unpaid' && !(tx.type === 'invoice' && tx.computedStatus !== 'paid')) return false;
+        if (dateFrom && tx.date < dateFrom) return false;
+        if (dateTo && tx.date > dateTo) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('ledgerTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding:28px; color:var(--muted);">
+              ${escapeHtml(t('noMatchingLedger'))}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(tx => {
+        const isInv = tx.type === 'invoice';
+        const typeBadge = isInv
+          ? `<span class="pill pill-invoice">${escapeHtml(t('typeInvoice'))}</span>`
+          : `<span class="pill pill-payment">${escapeHtml(t('typePayment'))}</span>`;
+
+        const invDisplay = tx.invoiceNo
+          ? `<span class="inv-badge">#${escapeHtml(tx.invoiceNo)}</span>`
+          : '<span style="color:#94a3b8;">—</span>';
+
+        const statusCell = isInv
+          ? `<span style="cursor:pointer;" title="${escapeHtml(t('cycleHint'))}" onclick="cycleInvoiceStatus('${tx.id}')">${renderStatusPill(tx.computedStatus)}</span>`
+          : `<span style="color:var(--muted); font-size:0.82rem;">${escapeHtml(t('paymentCell'))}</span>`;
+
+        return `
+          <tr id="tx-row-${tx.id}" class="${highlightTxId === tx.id ? 'highlight-row' : ''}">
+            <td>${tx.date}</td>
+            <td>${typeBadge}</td>
+            <td>${invDisplay}</td>
+            <td>${escapeHtml(tx.note || '—')}</td>
+            <td style="font-weight:700; color:${isInv ? 'var(--danger)' : 'var(--success)'};">
+              ${isInv ? '+' : '-'}${formatMoney(tx.amount)}
+            </td>
+            <td>${statusCell}</td>
+            <td style="font-weight:800;">${formatMoney(tx.runningBalance)}</td>
+            <td class="no-print" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="openTxModal('${tx.type}', '${tx.id}')">✏️</button>
+              <button class="btn btn-outline btn-sm text-danger" onclick="deleteTransaction('${tx.id}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (highlightTxId) {
+        setTimeout(() => {
+          const row = document.getElementById('tx-row-' + highlightTxId);
+          if (row) {
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 120);
+      }
+    }
+
+    function cycleInvoiceStatus(txId) {
+      const supplier = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!supplier) return;
+      const tx = supplier.transactions.find(t => t.id === txId);
+      if (!tx || tx.type !== 'invoice') return;
+
+      const order = ['auto', 'paid', 'partial', 'unpaid'];
+      const currIdx = order.indexOf(tx.manualStatus || 'auto');
+      tx.manualStatus = order[(currIdx + 1) % order.length];
+      saveData();
+      renderLedger();
+      const mapToast = {
+        auto: t('cycleToastAuto'),
+        paid: t('cycleToastPaid'),
+        partial: t('cycleToastPartial'),
+        unpaid: t('cycleToastUnpaid')
+      };
+      showToast(mapToast[tx.manualStatus]);
+    }
+
+    // Supplier Modal Actions
+    function openSupplierModal(supplierId = null) {
+      const modal = document.getElementById('supplierModal');
+      document.getElementById('editSupplierId').value = supplierId || '';
+
+      if (supplierId) {
+        const sup = appData.suppliers.find(s => s.id === supplierId);
+        document.getElementById('supplierModalTitle').textContent = t('editSupplierModalTitle');
+        document.getElementById('supplierNameInput').value = sup.name;
+        document.getElementById('supplierPhoneInput').value = sup.phone || '';
+        document.getElementById('supplierNoteInput').value = sup.note || '';
+      } else {
+        document.getElementById('supplierModalTitle').textContent = t('addSupplierModalTitle');
+        document.getElementById('supplierNameInput').value = '';
+        document.getElementById('supplierPhoneInput').value = '';
+        document.getElementById('supplierNoteInput').value = '';
+      }
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('supplierNameInput').focus(), 100);
+    }
+
+    function saveSupplier(e) {
+      e.preventDefault();
+      const id = document.getElementById('editSupplierId').value;
+      const name = document.getElementById('supplierNameInput').value.trim();
+      const phone = document.getElementById('supplierPhoneInput').value.trim();
+      const note = document.getElementById('supplierNoteInput').value.trim();
+
+      if (!name) return;
+
+      if (id) {
+        const sup = appData.suppliers.find(s => s.id === id);
+        if (sup) {
+          sup.name = name;
+          sup.phone = phone;
+          sup.note = note;
+        }
+        saveData();
+        closeModal('supplierModal');
+        if (currentSupplierId === id) renderLedger();
+        else renderHome();
+        showToast(t('supplierEditedToast'));
+      } else {
+        const newSup = {
+          id: generateId(),
+          name,
+          phone,
+          note,
+          createdAt: Date.now(),
+          transactions: []
+        };
+        appData.suppliers.unshift(newSup);
+        saveData();
+        closeModal('supplierModal');
+        renderHome();
+        showToast(t('supplierAddedToast'));
+      }
+    }
+
+    function deleteCurrentSupplier() {
+      const sup = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!sup) return;
+      if (!confirm(t('confirmDeleteSupplier', { name: sup.name }))) return;
+      appData.suppliers = appData.suppliers.filter(s => s.id !== currentSupplierId);
+      saveData();
+      showToast(t('supplierDeletedToast'));
+      goHome();
+    }
+
+    // Transaction Modal Actions
+    function openTxModal(type, txId = null) {
+      const supplier = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!supplier) return;
+
+      document.getElementById('txTypeInput').value = type;
+      document.getElementById('editTxId').value = txId || '';
+
+      const isInv = type === 'invoice';
+      if (txId) {
+        document.getElementById('txModalTitle').textContent = isInv ? t('editInvoiceModalTitle') : t('editPaymentModalTitle');
+      } else {
+        document.getElementById('txModalTitle').textContent = isInv ? t('addInvoiceModalTitle') : t('addPaymentModalTitle');
+      }
+
+      document.getElementById('txInvoiceLabel').textContent = isInv ? t('txInvoiceLabelInv') : t('txInvoiceLabelPay');
+      document.getElementById('txInvoiceHint').textContent = isInv ? t('txInvoiceHintInv') : t('txInvoiceHintPay');
+      document.getElementById('manualStatusGroup').style.display = isInv ? 'block' : 'none';
+
+      const datalist = document.getElementById('supplierInvoicesList');
+      const existingInvoices = (supplier.transactions || [])
+        .filter(t => t.type === 'invoice' && t.invoiceNo);
+      datalist.innerHTML = existingInvoices
+        .map(inv => `<option value="${escapeHtml(inv.invoiceNo)}">#${escapeHtml(inv.invoiceNo)} (${formatMoney(inv.amount)})</option>`)
+        .join('');
+
+      if (txId) {
+        const tx = supplier.transactions.find(t => t.id === txId);
+        document.getElementById('txAmountInput').value = tx.amount;
+        document.getElementById('txDateInput').value = tx.date;
+        document.getElementById('txInvoiceNoInput').value = tx.invoiceNo || '';
+        document.getElementById('txNoteInput').value = tx.note || '';
+        document.getElementById('txManualStatusInput').value = tx.manualStatus || 'auto';
+      } else {
+        document.getElementById('txAmountInput').value = '';
+        document.getElementById('txDateInput').value = todayISO();
+        document.getElementById('txInvoiceNoInput').value = '';
+        document.getElementById('txNoteInput').value = '';
+        document.getElementById('txManualStatusInput').value = 'auto';
+      }
+
+      document.getElementById('txModal').classList.add('open');
+      setTimeout(() => document.getElementById('txAmountInput').focus(), 100);
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const supplier = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!supplier) return;
+
+      const txId = document.getElementById('editTxId').value;
+      const type = document.getElementById('txTypeInput').value;
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const date = document.getElementById('txDateInput').value;
+      const invoiceNo = document.getElementById('txInvoiceNoInput').value.trim();
+      const note = document.getElementById('txNoteInput').value.trim();
+      const manualStatus = document.getElementById('txManualStatusInput').value;
+
+      if (!amount || amount <= 0 || !date) return;
+
+      if (txId) {
+        const tx = supplier.transactions.find(t => t.id === txId);
+        if (tx) {
+          tx.amount = amount;
+          tx.date = date;
+          tx.invoiceNo = invoiceNo;
+          tx.note = note;
+          if (type === 'invoice') tx.manualStatus = manualStatus;
+        }
+        showToast(t('txEditedToast'));
+      } else {
+        supplier.transactions.push({
+          id: generateId(),
+          type,
+          amount,
+          date,
+          invoiceNo,
+          note,
+          manualStatus: type === 'invoice' ? manualStatus : undefined,
+          createdAt: Date.now()
+        });
+        showToast(type === 'invoice' ? t('txInvoiceAddedToast') : t('txPaymentAddedToast'));
+      }
+
+      saveData();
+      closeModal('txModal');
+      renderLedger();
+    }
+
+    function deleteTransaction(txId) {
+      const supplier = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!supplier) return;
+      if (!confirm(t('confirmDeleteTx'))) return;
+      supplier.transactions = supplier.transactions.filter(t => t.id !== txId);
+      saveData();
+      renderLedger();
+      showToast(t('txDeletedToast'));
+    }
+
+    // Export Supplier to CSV (Excel)
+    function exportSupplierCSV() {
+      const supplier = appData.suppliers.find(s => s.id === currentSupplierId);
+      if (!supplier) return;
+      const { transactions } = computeSupplierLedger(supplier);
+
+      const rows = [t('csvHeaders')];
+
+      transactions.forEach(tx => {
+        const typeStr = tx.type === 'invoice' ? t('csvTypeInv') : t('csvTypePay');
+        const statusStr = tx.type === 'payment'
+          ? t('csvStatusPay')
+          : (tx.computedStatus === 'paid' ? t('csvStatusPaid') : tx.computedStatus === 'partial' ? t('csvStatusPartial') : t('csvStatusUnpaid'));
+        rows.push([
+          tx.date,
+          typeStr,
+          tx.invoiceNo || '',
+          tx.note || '',
+          tx.type === 'invoice' ? tx.amount : -tx.amount,
+          statusStr,
+          tx.runningBalance.toFixed(2)
+        ]);
+      });
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${t('csvFilePrefix')}-${supplier.name}-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Quick Code + Backup Modal Logic
+    function openBackupModal() {
+      pendingBackupData = null;
+      document.getElementById('syncCodeBox').value = '';
+      document.getElementById('codePreviewInfo').textContent = '';
+      document.getElementById('backupFileInput').value = '';
+      document.getElementById('backupPreviewInfo').textContent = '';
+      document.getElementById('restoreActions').style.display = 'none';
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    function encodeSyncCode(suppliersList) {
+      const payload = JSON.stringify({ v: 1, s: suppliersList });
+      const bytes = new TextEncoder().encode(payload);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return 'SL1:' + btoa(binary);
+    }
+
+    function decodeSyncCode(codeStr) {
+      let clean = String(codeStr || '').trim();
+      if (clean.startsWith('SL1:')) {
+        clean = clean.slice(4).replace(/\s+/g, '');
+      } else {
+        clean = clean.replace(/\s+/g, '');
+      }
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(jsonStr);
+      if (parsed && Array.isArray(parsed.s)) return parsed.s;
+      if (parsed && Array.isArray(parsed.suppliers)) return parsed.suppliers;
+      throw new Error('Invalid code');
+    }
+
+    function generateSyncCode() {
+      const code = encodeSyncCode(appData.suppliers);
+      const box = document.getElementById('syncCodeBox');
+      box.value = code;
+      const totalTx = appData.suppliers.reduce((acc, s) => acc + (s.transactions ? s.transactions.length : 0), 0);
+      document.getElementById('codePreviewInfo').textContent =
+        t('codeGeneratedInfo', { suppliers: appData.suppliers.length, tx: totalTx });
+      markBackupDone();
+      showToast(t('codeGeneratedToast'));
+    }
+
+    async function copySyncCode() {
+      const box = document.getElementById('syncCodeBox');
+      let val = box.value.trim();
+      if (!val) {
+        val = encodeSyncCode(appData.suppliers);
+        box.value = val;
+      }
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast(t('codeCopiedToast'));
+      } catch (e) {
+        box.select();
+        document.execCommand('copy');
+        showToast(t('codeCopiedToast'));
+      }
+    }
+
+    function shareSyncCodeWhatsApp() {
+      const box = document.getElementById('syncCodeBox');
+      let val = box.value.trim();
+      if (!val) {
+        val = encodeSyncCode(appData.suppliers);
+        box.value = val;
+      }
+      const text = encodeURIComponent(t('waCodePrefix') + val);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function mergeSuppliersList(incomingSuppliers) {
+      incomingSuppliers.forEach(incSup => {
+        let localSup = appData.suppliers.find(
+          s => s.id === incSup.id || s.name.trim().toLowerCase() === incSup.name.trim().toLowerCase()
+        );
+        if (!localSup) {
+          appData.suppliers.push(incSup);
+        } else {
+          const existingTxIds = new Set((localSup.transactions || []).map(t => t.id));
+          (incSup.transactions || []).forEach(tx => {
+            if (!existingTxIds.has(tx.id)) {
+              localSup.transactions.push(tx);
+            }
+          });
+        }
+      });
+    }
+
+    function importFromCode(mode) {
+      const rawCode = document.getElementById('syncCodeBox').value;
+      if (!rawCode.trim()) {
+        showToast(t('pasteCodeFirstToast'));
+        return;
+      }
+      try {
+        const incoming = decodeSyncCode(rawCode);
+        if (mode === 'replace') {
+          if (!confirm(t('confirmReplaceCode'))) return;
+          appData.suppliers = incoming;
+        } else {
+          mergeSuppliersList(incoming);
+        }
+        saveData();
+        markBackupDone();
+        closeModal('backupModal');
+        if (currentSupplierId) renderLedger();
+        else renderHome();
+        showToast(mode === 'replace' ? t('replacedByCodeToast') : t('mergedByCodeToast'));
+      } catch (err) {
+        document.getElementById('codePreviewInfo').textContent = t('invalidCodeInfo');
+        showToast(t('invalidCodeToast'));
+      }
+    }
+
+    function createBackupBlob() {
+      const payload = {
+        app: 'suppliers-ledger',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        suppliers: appData.suppliers
+      };
+      return new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    }
+
+    function getBackupFilename() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+      return `suppliers-backup-${stamp}.json`;
+    }
+
+    function markBackupDone() {
+      const locale = currentLang === 'ar' ? 'ar-LB' : (currentLang === 'es' ? 'es-ES' : 'en-US');
+      const nowStr = new Date().toLocaleString(locale, {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+      localStorage.setItem(BACKUP_META_KEY, nowStr);
+      updateBackupLabel();
+    }
+
+    function downloadBackupFile() {
+      const blob = createBackupBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = getBackupFilename();
+      a.click();
+      URL.revokeObjectURL(url);
+      markBackupDone();
+      showToast(t('backupDownloadedToast'));
+    }
+
+    async function shareBackupFile() {
+      const filename = getBackupFilename();
+      const blob = createBackupBlob();
+      const file = new File([blob], filename, { type: 'application/json' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: t('shareTitle'),
+            text: t('shareText'),
+            files: [file]
+          });
+          markBackupDone();
+        } catch (err) {
+          if (err.name !== 'AbortError') downloadBackupFile();
+        }
+      } else {
+        downloadBackupFile();
+      }
+    }
+
+    function previewBackupFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed || !Array.isArray(parsed.suppliers)) {
+            throw new Error('Invalid file format');
+          }
+          pendingBackupData = parsed.suppliers;
+          const totalTx = pendingBackupData.reduce((acc, s) => acc + (s.transactions ? s.transactions.length : 0), 0);
+          document.getElementById('backupPreviewInfo').textContent =
+            t('filePreviewOk', { suppliers: pendingBackupData.length, tx: totalTx });
+          document.getElementById('restoreActions').style.display = 'flex';
+        } catch (err) {
+          pendingBackupData = null;
+          document.getElementById('backupPreviewInfo').textContent = t('filePreviewBad');
+          document.getElementById('restoreActions').style.display = 'none';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function applyRestore(mode) {
+      if (!pendingBackupData) return;
+
+      if (mode === 'replace') {
+        if (!confirm(t('confirmReplaceFile'))) return;
+        appData.suppliers = pendingBackupData;
+      } else {
+        mergeSuppliersList(pendingBackupData);
+      }
+
+      saveData();
+      markBackupDone();
+      closeModal('backupModal');
+      if (currentSupplierId) renderLedger();
+      else renderHome();
+      showToast(mode === 'replace' ? t('replacedByFileToast') : t('mergedByFileToast'));
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-flex';
+    });
+
+    async function installApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    }
+
+    // Offline Service Worker via Blob (for HTTPS / GitHub Pages)
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      const swCode = `
+        const CACHE_NAME = 'suppliers-ledger-cache-v1';
+        self.addEventListener('install', event => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(cache => cache.addAll(['./']))
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', event => {
+          event.respondWith(
+            fetch(event.request).catch(() => caches.match(event.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    // Init
+    loadData();
+    renderHome();
+  </script>
+</body>
+</html>
